@@ -1,0 +1,105 @@
+# =============================================================
+#  PAGOS – CRUD + mis pagos + anular
+#  GET mis-pagos: todos | resto: admin
+# =============================================================
+
+@baseUrl = http://localhost:9090
+@token = PEGA_AQUI_EL_TOKEN
+@tokenCliente = PEGA_AQUI_EL_TOKEN_CLIENTE
+
+###
+
+# GET  mis pagos (cliente autenticado)
+GET {{baseUrl}}/api/pagos/mis-pagos
+Authorization: Bearer {{tokenCliente}}
+
+###
+
+# GET  listar pagos paginado – admin
+GET {{baseUrl}}/api/pagos/filter/0/10
+Authorization: Bearer {{token}}
+
+###
+
+# GET  listar pagos con filtro por período
+GET {{baseUrl}}/api/pagos/filter/0/10?fecha_inicio=2026-11-01&fecha_fin=2026-11-30
+Authorization: Bearer {{token}}
+
+###
+
+# GET  todos los pagos – admin
+GET {{baseUrl}}/api/pagos
+Authorization: Bearer {{token}}
+
+###
+
+# GET  pago por ID – admin
+GET {{baseUrl}}/api/pagos/1
+Authorization: Bearer {{token}}
+
+###
+
+# GET  pagos de un cliente – admin
+GET {{baseUrl}}/api/pagos/cliente/1
+Authorization: Bearer {{token}}
+
+###
+
+# POST  registrar pago – admin
+POST {{baseUrl}}/api/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cliente_id": 1,
+  "membresia_id": 1,
+  "monto": 50.00,
+  "metodo_pago": "tarjeta",
+  "fecha_pago": "2026-11-28",
+  "notas": "Pago mensual noviembre"
+}
+
+###
+
+# POST  pago en efectivo
+POST {{baseUrl}}/api/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cliente_id": 2,
+  "membresia_id": 2,
+  "monto": 25.00,
+  "metodo_pago": "efectivo",
+  "fecha_pago": "2026-11-28"
+}
+
+###
+
+# PUT  actualizar pago – admin
+PUT {{baseUrl}}/api/pagos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": 55.00,
+  "metodo_pago": "transferencia",
+  "notas": "Ajuste de monto"
+}
+
+###
+
+# PATCH  anular pago – admin
+PATCH {{baseUrl}}/api/pagos/anular/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "motivo": "Error en el monto registrado"
+}
+
+###
+
+# DELETE  eliminar pago – admin
+DELETE {{baseUrl}}/api/pagos/5
+Authorization: Bearer {{token}}

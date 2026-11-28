@@ -1,0 +1,96 @@
+# =============================================================
+#  CLIENTES – CRUD + perfil + membresía + QR
+# =============================================================
+
+@baseUrl = http://localhost:9090
+# Admin token para operaciones CRUD
+@token = PEGA_AQUI_EL_TOKEN
+# Token de cliente para mi-perfil / mi-membresia
+@tokenCliente = PEGA_AQUI_EL_TOKEN_CLIENTE
+
+###
+
+# GET  mi perfil (cliente autenticado)
+GET {{baseUrl}}/api/clientes/mi-perfil
+Authorization: Bearer {{tokenCliente}}
+
+###
+
+# GET  mi membresía activa (cliente autenticado)
+GET {{baseUrl}}/api/clientes/mi-membresia
+Authorization: Bearer {{tokenCliente}}
+
+###
+
+# GET  escanear QR de cliente – staff/admin
+# Reemplaza ABC123 por el código QR real del cliente
+GET {{baseUrl}}/api/clientes/qr/ABC123
+Authorization: Bearer {{token}}
+
+###
+
+# GET  estado de membresía de un cliente – staff/admin
+GET {{baseUrl}}/api/clientes/estado/1
+Authorization: Bearer {{token}}
+
+###
+
+# GET  listar clientes paginado – staff/admin
+GET {{baseUrl}}/api/clientes/filter/0/10
+Authorization: Bearer {{token}}
+
+###
+
+# GET  listar clientes con filtro nombre
+GET {{baseUrl}}/api/clientes/filter/0/10?nombre=Juan
+Authorization: Bearer {{token}}
+
+###
+
+# GET  todos los clientes
+GET {{baseUrl}}/api/clientes
+Authorization: Bearer {{token}}
+
+###
+
+# GET  cliente por ID
+GET {{baseUrl}}/api/clientes/1
+Authorization: Bearer {{token}}
+
+###
+
+# POST  crear cliente (admin)
+POST {{baseUrl}}/api/clientes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Carlos",
+  "apellidos": "Ramírez Mora",
+  "email": "carlos.ramirez@email.com",
+  "telefono": "86001234",
+  "fecha_nacimiento": "1988-11-05",
+  "username": "carlosrm",
+  "password": "Cliente123!"
+}
+
+###
+
+# PUT  actualizar cliente (admin)
+PUT {{baseUrl}}/api/clientes/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Carlos Editado",
+  "apellidos": "Ramírez Mora",
+  "email": "carlos.editado@email.com",
+  "telefono": "86009999",
+  "fecha_nacimiento": "1988-11-05"
+}
+
+###
+
+# DELETE  eliminar cliente (admin)
+DELETE {{baseUrl}}/api/clientes/5
+Authorization: Bearer {{token}}

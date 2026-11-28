@@ -1,0 +1,53 @@
+# =============================================================
+#  ASISTENCIAS – listado + escaneo de QR (staff/admin)
+# =============================================================
+
+@baseUrl = http://localhost:9090
+@token = PEGA_AQUI_EL_TOKEN
+
+###
+
+# GET  todas las asistencias
+GET {{baseUrl}}/api/asistencias
+Authorization: Bearer {{token}}
+
+###
+
+# GET  asistencias paginadas – staff/admin
+GET {{baseUrl}}/api/asistencias/filter/0/10
+Authorization: Bearer {{token}}
+
+###
+
+# GET  asistencias con filtro por fecha
+GET {{baseUrl}}/api/asistencias/filter/0/10?fecha=2026-11-28
+Authorization: Bearer {{token}}
+
+###
+
+# GET  asistencias de un cliente específico – staff/admin
+GET {{baseUrl}}/api/asistencias/cliente/1
+Authorization: Bearer {{token}}
+
+###
+
+# POST  registrar asistencia por escaneo QR – staff/admin
+# Reemplaza "codigo" con el código QR real del cliente
+POST {{baseUrl}}/api/asistencias/escanear-qr
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "codigo_qr": "ABC123"
+}
+
+###
+
+# POST  escaneo de otro cliente
+POST {{baseUrl}}/api/asistencias/escanear-qr
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "codigo_qr": "DEF456"
+}

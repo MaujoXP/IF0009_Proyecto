@@ -1,0 +1,78 @@
+# =============================================================
+#  USUARIOS – CRUD (solo Administrador)
+# =============================================================
+
+@baseUrl = http://localhost:9090
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnZXN0aW9uLWdpbW5hc2lvLWJ1c2luZXNzIiwiaWF0IjoxNzk1ODQ2MzQ1LCJleHAiOjE3OTU4NDk5NDUsInN1YiI6MSwidXNlcm5hbWUiOiJhZG1pbiIsInJvbF9pZCI6MSwicm9sX25vbWJyZSI6IkFkbWluaXN0cmFkb3IifQ.tIhv5S8PdhXbcRoewO2Ywl3Fcd9ryWP3DsFZWyV-EWo
+
+###
+
+# GET  todos los roles disponibles
+GET {{baseUrl}}/api/usuarios/roles
+Authorization: Bearer {{token}}
+
+###
+
+# GET  listar usuarios con paginación
+# offset=0, limit=10 – ajusta según necesites
+GET {{baseUrl}}/api/usuarios/filter/0/10
+Authorization: Bearer {{token}}
+
+###
+
+# GET  listar usuarios con filtros opcionales
+GET {{baseUrl}}/api/usuarios/filter/0/10?username=admin&rol_id=1
+Authorization: Bearer {{token}}
+
+###
+
+# GET  todos los usuarios (sin filtro)
+GET {{baseUrl}}/api/usuarios
+Authorization: Bearer {{token}}
+
+###
+
+# GET  un usuario por ID
+GET {{baseUrl}}/api/usuarios/1
+Authorization: Bearer {{token}}
+
+###
+
+# POST  crear nuevo usuario
+POST {{baseUrl}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "María",
+  "apellidos": "González Ruiz",
+  "email": "maria.gonzalez@gym.com",
+  "telefono": "87654321",
+  "fecha_nacimiento": "1990-03-20",
+  "username": "mariagz",
+  "password": "Admin123!",
+  "rol_id": 2
+}
+
+###
+
+# PUT  actualizar usuario por ID
+PUT {{baseUrl}}/api/usuarios/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "María Editada",
+  "apellidos": "González Ruiz",
+  "email": "maria.editada@gym.com",
+  "telefono": "87654000",
+  "fecha_nacimiento": "1990-03-20",
+  "username": "mariagz",
+  "rol_id": 2
+}
+
+###
+
+# DELETE  eliminar usuario por ID
+DELETE {{baseUrl}}/api/usuarios/3
+Authorization: Bearer {{token}}

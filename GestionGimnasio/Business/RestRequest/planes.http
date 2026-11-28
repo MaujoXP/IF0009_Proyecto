@@ -1,0 +1,76 @@
+# =============================================================
+#  PLANES DE MEMBRESÍA – CRUD
+#  GET: todos los roles | POST/PUT/DELETE: solo admin
+# =============================================================
+
+@baseUrl = http://localhost:9090
+@token = PEGA_AQUI_EL_TOKEN
+
+###
+
+# GET  listar planes paginado
+GET {{baseUrl}}/api/planes/filter/0/10
+Authorization: Bearer {{token}}
+
+###
+
+# GET  todos los planes
+GET {{baseUrl}}/api/planes
+Authorization: Bearer {{token}}
+
+###
+
+# GET  plan por ID
+GET {{baseUrl}}/api/planes/1
+Authorization: Bearer {{token}}
+
+###
+
+# POST  crear plan (admin)
+POST {{baseUrl}}/api/planes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Plan Élite Anual",
+  "descripcion": "Acceso ilimitado a todas las instalaciones y clases por 12 meses.",
+  "precio": 299.99,
+  "duracion_dias": 365,
+  "activo": true
+}
+
+###
+
+# POST  crear plan mensual económico
+POST {{baseUrl}}/api/planes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Plan Básico Mensual",
+  "descripcion": "Acceso a máquinas de musculación únicamente.",
+  "precio": 25.00,
+  "duracion_dias": 30,
+  "activo": true
+}
+
+###
+
+# PUT  actualizar plan (admin)
+PUT {{baseUrl}}/api/planes/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Plan Élite Anual – Actualizado",
+  "descripcion": "Acceso ilimitado más sesiones de nutrición.",
+  "precio": 319.99,
+  "duracion_dias": 365,
+  "activo": true
+}
+
+###
+
+# DELETE  eliminar plan (admin)
+DELETE {{baseUrl}}/api/planes/4
+Authorization: Bearer {{token}}

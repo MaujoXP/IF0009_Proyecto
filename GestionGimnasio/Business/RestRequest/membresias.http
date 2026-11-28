@@ -1,0 +1,96 @@
+# =============================================================
+#  MEMBRESÍAS – CRUD + asignar SP + actualizar vencidas
+#  GET/filter: staff | POST/PUT/DELETE/asignar: admin
+# =============================================================
+
+@baseUrl = http://localhost:9090
+@token = PEGA_AQUI_EL_TOKEN
+
+###
+
+# GET  listar membresías paginado – staff/admin
+GET {{baseUrl}}/api/membresias/filter/0/10
+Authorization: Bearer {{token}}
+
+###
+
+# GET  listar membresías filtradas por estado
+GET {{baseUrl}}/api/membresias/filter/0/10?estado=activa
+Authorization: Bearer {{token}}
+
+###
+
+# GET  todas las membresías
+GET {{baseUrl}}/api/membresias
+Authorization: Bearer {{token}}
+
+###
+
+# GET  membresía por ID
+GET {{baseUrl}}/api/membresias/1
+Authorization: Bearer {{token}}
+
+###
+
+# GET  membresías de un cliente específico
+GET {{baseUrl}}/api/membresias/cliente/1
+Authorization: Bearer {{token}}
+
+###
+
+# POST  ASIGNAR membresía (usa stored procedure – recomendado)
+# Crea membresía + pago en una sola transacción
+POST {{baseUrl}}/api/membresias/asignar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cliente_id": 2,
+  "plan_id": 1,
+  "fecha_inicio": "2026-12-01",
+  "metodo_pago": "efectivo",
+  "monto": 299.99,
+  "notas": "Primera membresía del cliente"
+}
+
+###
+
+# POST  actualizar membresías vencidas (batch – admin)
+POST {{baseUrl}}/api/membresias/vencidas/actualizar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+###
+
+# POST  crear membresía manual (sin SP)
+POST {{baseUrl}}/api/membresias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cliente_id": 3,
+  "plan_id": 2,
+  "fecha_inicio": "2026-12-01",
+  "fecha_fin": "2026-12-31",
+  "estado": "activa"
+}
+
+###
+
+# PUT  actualizar membresía (admin)
+PUT {{baseUrl}}/api/membresias/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "estado": "suspendida",
+  "notas": "Suspendida por falta de pago"
+}
+
+###
+
+# DELETE  eliminar membresía (admin)
+DELETE {{baseUrl}}/api/membresias/5
+Authorization: Bearer {{token}}

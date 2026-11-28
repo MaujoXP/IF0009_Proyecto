@@ -1,0 +1,116 @@
+# =============================================================
+#  CLASES – CRUD + reservar + cancelar reserva
+#  GET/reservar/cancelar: todos | POST/PUT/DELETE clase: staff/admin
+# =============================================================
+
+@baseUrl = http://localhost:9090
+@token = PEGA_AQUI_EL_TOKEN
+@tokenCliente = PEGA_AQUI_EL_TOKEN_CLIENTE
+
+###
+
+# GET  listar clases paginado (todos)
+GET {{baseUrl}}/api/clases/filter/0/10
+Authorization: Bearer {{token}}
+
+###
+
+# GET  listar clases filtradas por entrenador
+GET {{baseUrl}}/api/clases/filter/0/10?entrenador_id=2
+Authorization: Bearer {{token}}
+
+###
+
+# GET  todas las clases
+GET {{baseUrl}}/api/clases
+Authorization: Bearer {{token}}
+
+###
+
+# GET  clase por ID
+GET {{baseUrl}}/api/clases/1
+Authorization: Bearer {{token}}
+
+###
+
+# GET  reservas de un cliente (todos)
+GET {{baseUrl}}/api/clases/reservas/cliente/1
+Authorization: Bearer {{token}}
+
+###
+
+# POST  reservar clase (cliente autenticado)
+POST {{baseUrl}}/api/clases/reservar
+Authorization: Bearer {{tokenCliente}}
+Content-Type: application/json
+
+{
+  "clase_id": 1
+}
+
+###
+
+# PATCH  cancelar reserva (cliente autenticado)
+# Reemplaza {id} por el ID de la reserva
+PATCH {{baseUrl}}/api/clases/reservas/1/cancelar
+Authorization: Bearer {{tokenCliente}}
+Content-Type: application/json
+
+{}
+
+###
+
+# POST  crear clase nueva – staff/admin
+POST {{baseUrl}}/api/clases
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Yoga Matutino",
+  "descripcion": "Clase de yoga para principiantes, mejora flexibilidad y relajación.",
+  "entrenador_id": 2,
+  "capacidad_maxima": 15,
+  "fecha_hora": "2026-12-05 07:00:00",
+  "duracion_minutos": 60,
+  "activa": true
+}
+
+###
+
+# POST  crear clase spinning – staff/admin
+POST {{baseUrl}}/api/clases
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Spinning Intenso",
+  "descripcion": "Ciclismo indoor de alta intensidad.",
+  "entrenador_id": 2,
+  "capacidad_maxima": 20,
+  "fecha_hora": "2026-12-06 18:00:00",
+  "duracion_minutos": 45,
+  "activa": true
+}
+
+###
+
+# PUT  actualizar clase – staff/admin
+PUT {{baseUrl}}/api/clases/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Yoga Matutino – Avanzado",
+  "descripcion": "Sesión avanzada de yoga.",
+  "entrenador_id": 2,
+  "capacidad_maxima": 12,
+  "fecha_hora": "2026-12-05 07:00:00",
+  "duracion_minutos": 75,
+  "activa": true
+}
+
+###
+
+# DELETE  eliminar clase – staff/admin
+DELETE {{baseUrl}}/api/clases/4
+Authorization: Bearer {{token}}

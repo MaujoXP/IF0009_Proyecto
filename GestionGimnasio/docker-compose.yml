@@ -1,0 +1,91 @@
+name: gestion-gimnasio
+
+services:
+  db:
+    image: mysql:9.7
+    container_name: gym_base_datos
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: gestion_gimnasio
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./db_dump:/docker-entrypoint-initdb.d:ro
+      - mysql_data:/var/lib/mysql
+    secrets:
+      - db_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  webdatos:
+    container_name: gym_web_datos
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_NAME: gestion_gimnasio
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      INTERNAL_KEY: ${INTERNAL_KEY:-dev_internal_key_gimnasio_2026}
+    secrets:
+      - db_password
+    volumes:
+      - ./Data/public:/var/www/html/public
+      - ./Data/src:/var/www/html/src
+    build:
+      context: .
+      dockerfile: ./Data/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  webnegocio:
+    container_name: gym_web_negocio
+    restart: unless-stopped
+    environment:
+      KEY: ${JWT_KEY:-dev_jwt_secret_gestion_gimnasio_2026_ucr_if0009}
+      API_DATA: http://webdatos/api
+      API_TIMEOUT: "10"
+      JWT_TTL: ${JWT_TTL:-3600}
+      INTERNAL_KEY: ${INTERNAL_KEY:-dev_internal_key_gimnasio_2026}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://localhost:4300,http://localhost:8100,http://localhost,https://localhost,capacitor://localhost}
+    volumes:
+      - ./Business/public:/var/www/html/public
+      - ./Business/src:/var/www/html/src
+      - ./Business/tests:/var/www/html/tests
+    build:
+      context: .
+      dockerfile: ./Business/Dockerfile
+      args:
+        COMPOSER_DEV: "1"
+    ports:
+      - "9090:80"
+    depends_on:
+      - webdatos
+
+  # Descomentar cuando Aaron integre la carpeta ./Presentation (Angular)
+  # webpresentacion:
+  #   container_name: gym_web_presentacion
+  #   build:
+  #     context: ./Presentation
+  #     dockerfile: Dockerfile
+  #   environment:
+  #     BUSINESS_URL: http://webnegocio
+  #   ports:
+  #     - "4200:80"
+  #   depends_on:
+  #     - webnegocio
+
+volumes:
+  mysql_data:
+
+secrets:
+  db_password:
+    file: ./db_password.txt

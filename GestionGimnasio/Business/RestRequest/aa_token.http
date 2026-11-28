@@ -1,0 +1,69 @@
+# =============================================================
+#  GESTIÓN DE GIMNASIO – Obtener Token (REST Client)
+#  Ejecuta primero cualquiera de los 3 logins.
+#  Copia el valor "token" de la respuesta y pégalo en la
+#  variable @token de los demás archivos .http
+# =============================================================
+
+@baseUrl = http://localhost:9090
+
+# ------ ADMIN ------------------------------------------------
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "password"
+}
+
+###
+
+# ------ ENTRENADOR (STAFF) -----------------------------------
+# @name loginCoach
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "coach1",
+  "password": "password"
+}
+
+###
+
+# ------ CLIENTE ----------------------------------------------
+# @name loginCliente
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "cliente1",
+  "password": "password"
+}
+
+###
+
+# ------ REGISTRO NUEVO CLIENTE (sin token) ------------------
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Juan",
+  "apellidos": "Pérez López",
+  "email": "juan.perez@ejemplo.com",
+  "telefono": "88001234",
+  "fecha_nacimiento": "1995-06-15",
+  "username": "juanperez",
+  "password": "Secret123!"
+}
+
+###
+
+# ------ REFRESH SESSION -------------------------------------
+# Reemplaza {USER_ID} y pega el tkRef de la respuesta de login
+PATCH {{baseUrl}}/api/auth/refresh-session/1
+Content-Type: application/json
+
+{
+  "tkRef": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnZXN0aW9uLWdpbW5hc2lvLWJ1c2luZXNzIiwiaWF0IjoxNzk1ODQ2MDg0LCJleHAiOjE3OTU5MzI0ODQsInN1YiI6MX0.JKLRKhmDBQP3IeKt8C3Ujtxf4oLhYnmVejPbmZzyvZk"
+}

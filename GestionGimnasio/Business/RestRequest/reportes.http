@@ -1,0 +1,61 @@
+# =============================================================
+#  REPORTES – 4 reportes + dashboard (staff/admin)
+#  Agrega ?export=csv al final para descargar en CSV
+# =============================================================
+
+@baseUrl = http://localhost:9090
+@token = PEGA_AQUI_EL_TOKEN
+
+###
+
+# GET  dashboard general – staff/admin
+GET {{baseUrl}}/api/reportes/dashboard
+Authorization: Bearer {{token}}
+
+###
+
+# GET  R1: Membresías activas – staff/admin
+GET {{baseUrl}}/api/reportes/membresias-activas
+Authorization: Bearer {{token}}
+
+###
+
+# GET  R1: Membresías activas – exportar CSV
+GET {{baseUrl}}/api/reportes/membresias-activas?export=csv
+Authorization: Bearer {{token}}
+
+###
+
+# GET  R2: Ingresos por período – admin
+GET {{baseUrl}}/api/reportes/ingresos-periodo?fecha_inicio=2026-11-01&fecha_fin=2026-11-30
+Authorization: Bearer {{token}}
+
+###
+
+# GET  R2: Ingresos por período – exportar CSV
+GET {{baseUrl}}/api/reportes/ingresos-periodo?fecha_inicio=2026-11-01&fecha_fin=2026-11-30&export=csv
+Authorization: Bearer {{token}}
+
+###
+
+# GET  R3: Clientes nuevos por mes – admin
+GET {{baseUrl}}/api/reportes/clientes-nuevos-mes?anio=2026
+Authorization: Bearer {{token}}
+
+###
+
+# GET  R3: Clientes nuevos por mes – exportar CSV
+GET {{baseUrl}}/api/reportes/clientes-nuevos-mes?anio=2026&export=csv
+Authorization: Bearer {{token}}
+
+###
+
+# GET  R4: Clientes con membresía vencida – staff/admin
+GET {{baseUrl}}/api/reportes/clientes-membresia-vencida
+Authorization: Bearer {{token}}
+
+###
+
+# GET  R4: Clientes con membresía vencida – exportar CSV
+GET {{baseUrl}}/api/reportes/clientes-membresia-vencida?export=csv
+Authorization: Bearer {{token}}

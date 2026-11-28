@@ -1,0 +1,19 @@
+# =============================================================
+#  AUTH – endpoints con token
+# =============================================================
+
+@baseUrl = http://localhost:9090
+# Pega aquí el "token" obtenido en 00_token.http
+@token = PEGA_AQUI_EL_TOKEN
+
+###
+
+# GET  /api/auth/me – ver usuario autenticado
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+###
+
+# DELETE  /api/auth/loggout/{id} – cerrar sesión
+DELETE {{baseUrl}}/api/auth/loggout/1
+Authorization: Bearer {{token}}
