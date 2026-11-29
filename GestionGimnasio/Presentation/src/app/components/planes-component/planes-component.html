@@ -1,0 +1,118 @@
+<section class="max-w-7xl mx-auto space-y-6" aria-labelledby="planes-title">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-[#ffd100]">Catálogo</p>
+      <h1 id="planes-title" class="text-2xl sm:text-3xl font-extrabold text-[#f5f5f7]">
+        Planes de Membresía
+      </h1>
+      <p class="text-sm text-[#a1a1aa] mt-1">
+        Tarifas, duración en días y beneficios disponibles para los socios.
+      </p>
+    </div>
+
+    @if (esAdmin()) {
+      <button type="button" (click)="abrirNuevo()" class="btn-gym-primary inline-flex items-center gap-2 self-start sm:self-auto">
+        <mat-icon class="!text-lg !h-5 !w-5">add</mat-icon>
+        <span>Nuevo Plan</span>
+      </button>
+    }
+  </header>
+
+  @if (mensaje()) {
+    <div role="status" class="gym-card p-3.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm">
+      {{ mensaje() }}
+    </div>
+  }
+  @if (error()) {
+    <div role="alert" class="gym-card p-3.5 border-red-500/40 bg-red-500/10 text-red-300 text-sm">
+      {{ error() }}
+    </div>
+  }
+
+  @if (mostrarForm() && esAdmin()) {
+    <section class="gym-card p-6 border-[#ffd100]/40">
+      <h2 class="text-lg font-bold text-[#ffd100] mb-4">
+        {{ editandoId() === null ? 'Crear Plan' : 'Editar Plan' }}
+      </h2>
+      <form (ngSubmit)="guardar()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label for="p-nombre" class="block text-xs text-[#a1a1aa] mb-1">Nombre *</label>
+          <input id="p-nombre" name="nombre" type="text" required [(ngModel)]="formPlan.nombre"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+        </div>
+        <div>
+          <label for="p-dias" class="block text-xs text-[#a1a1aa] mb-1">Duración (días) *</label>
+          <input id="p-dias" name="duracion_dias" type="number" min="1" required [(ngModel)]="formPlan.duracion_dias"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+        </div>
+        <div>
+          <label for="p-precio" class="block text-xs text-[#a1a1aa] mb-1">Precio (₡) *</label>
+          <input id="p-precio" name="precio" type="number" min="1" required [(ngModel)]="formPlan.precio"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+        </div>
+        <div class="flex items-center gap-2 pt-5">
+          <input id="p-activo" name="activo" type="checkbox" [(ngModel)]="formPlan.activo" class="h-4 w-4 accent-[#ffd100]" />
+          <label for="p-activo" class="text-sm text-[#f5f5f7]">Plan activo</label>
+        </div>
+        <div class="md:col-span-2 lg:col-span-4">
+          <label for="p-desc" class="block text-xs text-[#a1a1aa] mb-1">Descripción</label>
+          <input id="p-desc" name="descripcion" type="text" [(ngModel)]="formPlan.descripcion"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+        </div>
+        <div class="md:col-span-2 lg:col-span-4 flex justify-end gap-2">
+          <button type="button" (click)="mostrarForm.set(false)" class="btn-gym-secondary">Cancelar</button>
+          <button type="submit" [disabled]="guardando()" class="btn-gym-primary">
+            {{ guardando() ? 'Guardando...' : 'Guardar Plan' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (cargando()) {
+    <p class="text-sm text-[#a1a1aa]">Cargando planes...</p>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      @for (plan of planes(); track plan.id) {
+        <article class="gym-card p-6 flex flex-col justify-between border-t-4 border-t-[#ffd100]">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-[#f5f5f7]">{{ plan.nombre }}</h2>
+              <span
+                [class]="
+                  plan.activo
+                    ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300'
+                    : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-300'
+                "
+              >
+                {{ plan.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </div>
+            <p class="text-3xl font-extrabold text-[#ffd100] mt-3">
+              {{ plan.precio | currency: 'CRC' : '₡' : '1.0-0' }}
+            </p>
+            <p class="text-xs uppercase tracking-wider text-[#a1a1aa] mt-1">
+              Vigencia: {{ plan.duracion_dias }} días
+            </p>
+            <p class="text-sm text-[#d4d4d8] mt-3">{{ plan.descripcion || 'Sin descripción.' }}</p>
+          </div>
+
+          @if (esAdmin()) {
+            <div class="flex justify-end gap-2 mt-5 pt-4 border-t border-[#2a2a33]">
+              <button type="button" (click)="abrirEditar(plan)" class="btn-gym-secondary !py-1.5 !px-3 text-xs">
+                Editar
+              </button>
+              <button
+                type="button"
+                (click)="eliminar(plan)"
+                class="btn-gym-secondary !py-1.5 !px-3 text-xs hover:!border-red-400 hover:text-red-300"
+              >
+                Eliminar
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

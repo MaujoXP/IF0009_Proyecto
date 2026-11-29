@@ -1,0 +1,91 @@
+<main class="min-h-screen flex items-center justify-center bg-[#0b0b0d] px-4 py-10">
+  <section
+    aria-labelledby="login-heading"
+    class="w-full max-w-md gym-card p-8 shadow-2xl border-[#2a2a33]"
+  >
+    <header class="text-center mb-8">
+      <div
+        class="mx-auto mb-4 h-14 w-14 rounded-2xl bg-[#ffd100] text-[#0b0b0d] flex items-center justify-center shadow-lg"
+        aria-hidden="true"
+      >
+        <mat-icon class="!text-3xl !h-8 !w-8">fitness_center</mat-icon>
+      </div>
+      <h1 id="login-heading" class="text-2xl font-extrabold tracking-tight text-[#f5f5f7]">
+        GYM <span class="text-[#ffd100]">CONTROL</span>
+      </h1>
+      <p class="text-sm text-[#a1a1aa] mt-1">
+        Plataforma Administrativa — Gestión de Gimnasio
+      </p>
+    </header>
+
+    <form [formRoot]="frmLogin" class="flex flex-col gap-5" novalidate>
+      <div>
+        <label for="username" class="block text-sm font-semibold text-[#f5f5f7] mb-1.5">
+          Usuario
+        </label>
+        <input
+          id="username"
+          type="text"
+          autocomplete="username"
+          placeholder="Ej. admin"
+          [formField]="frmLogin.username"
+          (focus)="mensajeError.set('')"
+          class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3.5 py-2.5 text-[#f5f5f7] placeholder-[#71717a] focus:border-[#ffd100] focus:outline-none"
+        />
+        @if (frmLogin.username().touched() && frmLogin.username().invalid()) {
+          @for (error of frmLogin.username().errors(); track error.kind) {
+            <p class="text-xs text-red-400 mt-1" role="alert">{{ error.message }}</p>
+          }
+        }
+      </div>
+
+      <div>
+        <label for="password" class="block text-sm font-semibold text-[#f5f5f7] mb-1.5">
+          Contraseña
+        </label>
+        <div class="relative">
+          <input
+            id="password"
+            [type]="verPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            [formField]="frmLogin.password"
+            (focus)="mensajeError.set('')"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3.5 py-2.5 pr-11 text-[#f5f5f7] placeholder-[#71717a] focus:border-[#ffd100] focus:outline-none"
+          />
+          <button
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a1a1aa] hover:text-[#ffd100] p-1"
+          >
+            <mat-icon class="!text-xl">{{ verPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+        @if (frmLogin.password().touched() && frmLogin.password().invalid()) {
+          @for (error of frmLogin.password().errors(); track error.kind) {
+            <p class="text-xs text-red-400 mt-1" role="alert">{{ error.message }}</p>
+          }
+        }
+      </div>
+
+      @if (mensajeError()) {
+        <div
+          role="alert"
+          aria-live="polite"
+          class="rounded-lg bg-red-500/10 border border-red-500/40 px-3.5 py-2.5 text-sm text-red-300 text-center"
+        >
+          {{ mensajeError() }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        [disabled]="frmLogin().invalid() || cargando()"
+        class="btn-gym-primary w-full py-3 text-sm uppercase tracking-wider mt-1"
+      >
+        {{ cargando() ? 'Verificando...' : 'Iniciar Sesión' }}
+      </button>
+    </form>
+  </section>
+</main>

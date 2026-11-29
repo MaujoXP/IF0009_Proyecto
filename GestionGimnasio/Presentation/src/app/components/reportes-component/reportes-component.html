@@ -1,0 +1,239 @@
+<section class="max-w-7xl mx-auto space-y-6" aria-labelledby="rep-title">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-[#ffd100]">Analítica e Indicadores</p>
+      <h1 id="rep-title" class="text-2xl sm:text-3xl font-extrabold text-[#f5f5f7]">
+        Módulo de Reportes
+      </h1>
+      <p class="text-sm text-[#a1a1aa] mt-1">
+        4 reportes interactivos con métricas, gráficos y exportación a CSV y PDF.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button type="button" (click)="exportarCsv()" class="btn-gym-secondary inline-flex items-center gap-1.5">
+        <mat-icon class="!text-lg !h-5 !w-5 text-[#ffd100]">download</mat-icon>
+        <span>Exportar CSV</span>
+      </button>
+      <button type="button" (click)="exportarPdf()" class="btn-gym-primary inline-flex items-center gap-1.5">
+        <mat-icon class="!text-lg !h-5 !w-5">picture_as_pdf</mat-icon>
+        <span>Exportar PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Selector de los 4 reportes -->
+  <nav class="flex flex-wrap gap-2" aria-label="Tipos de reporte">
+    <button
+      type="button"
+      (click)="seleccionarTab('activas')"
+      [class]="tabActiva() === 'activas' ? 'btn-gym-primary' : 'btn-gym-secondary'"
+    >
+      1. Membresías Activas
+    </button>
+
+    @if (esAdmin()) {
+      <button
+        type="button"
+        (click)="seleccionarTab('ingresos')"
+        [class]="tabActiva() === 'ingresos' ? 'btn-gym-primary' : 'btn-gym-secondary'"
+      >
+        2. Ingresos por Período
+      </button>
+
+      <button
+        type="button"
+        (click)="seleccionarTab('nuevos')"
+        [class]="tabActiva() === 'nuevos' ? 'btn-gym-primary' : 'btn-gym-secondary'"
+      >
+        3. Clientes Nuevos / Mes
+      </button>
+    }
+
+    <button
+      type="button"
+      (click)="seleccionarTab('vencidas')"
+      [class]="tabActiva() === 'vencidas' ? 'btn-gym-primary' : 'btn-gym-secondary'"
+    >
+      4. Membresías Vencidas
+    </button>
+  </nav>
+
+  @if (error()) {
+    <div role="alert" class="gym-card p-4 border-red-500/40 bg-red-500/10 text-red-300 text-sm">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Reporte 1: Membresías Activas -->
+  @if (tabActiva() === 'activas') {
+    <div class="gym-card p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-[#ffd100]">Membresías Activas Vigentes</h2>
+        <span class="text-sm font-bold text-[#f5f5f7]">Total: {{ activas().length }}</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-[#1c1c22] text-xs uppercase text-[#a1a1aa]">
+            <tr>
+              <th class="px-4 py-3">Socio</th>
+              <th class="px-4 py-3">Plan</th>
+              <th class="px-4 py-3">Vigencia</th>
+              <th class="px-4 py-3">Días Restantes</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#2a2a33]">
+            @for (r of activas(); track r.membresia_id) {
+              <tr>
+                <td class="px-4 py-3">
+                  <div class="font-semibold">{{ r.cliente }}</div>
+                  <div class="text-xs font-mono text-[#a1a1aa]">{{ r.cedula }}</div>
+                </td>
+                <td class="px-4 py-3">{{ r.plan }}</td>
+                <td class="px-4 py-3 text-xs text-[#d4d4d8]">{{ r.fecha_inicio }} → {{ r.fecha_fin }}</td>
+                <td class="px-4 py-3 font-bold text-[#ffd100]">{{ r.dias_restantes }} días</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Reporte 2: Ingresos por Período -->
+  @if (tabActiva() === 'ingresos' && esAdmin()) {
+    <section class="gym-card p-4 flex flex-wrap gap-3 items-end">
+      <div>
+        <label for="r-ini" class="block text-xs text-[#a1a1aa] mb-1">Fecha Inicio</label>
+        <input id="r-ini" type="date" [(ngModel)]="fechaInicio"
+          class="rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+      </div>
+      <div>
+        <label for="r-fin" class="block text-xs text-[#a1a1aa] mb-1">Fecha Fin</label>
+        <input id="r-fin" type="date" [(ngModel)]="fechaFin"
+          class="rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+      </div>
+      <button type="button" (click)="cargarReporteActual()" class="btn-gym-primary">Consultar</button>
+    </section>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <article class="gym-card p-5 border-l-4 border-l-[#ffd100]">
+        <p class="text-xs uppercase text-[#a1a1aa]">Total Recaudado</p>
+        <p class="text-3xl font-extrabold text-[#ffd100] mt-1">
+          {{ resumenIngresos().total_ingresos | currency: 'CRC' : '₡' : '1.0-0' }}
+        </p>
+        <p class="text-xs text-[#a1a1aa] mt-1">{{ resumenIngresos().cantidad_pagos }} pagos completados</p>
+      </article>
+
+      <article class="gym-card p-5 space-y-2.5">
+        <p class="text-xs uppercase text-[#a1a1aa] font-semibold">Distribución por Método de Pago</p>
+        @for (item of ingresosPorMetodo(); track item.metodo) {
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>{{ item.metodo }}</span>
+              <span class="text-[#ffd100] font-bold">{{ item.porcentaje }}%</span>
+            </div>
+            <div class="h-2 rounded-full bg-[#1c1c22] overflow-hidden">
+              <div class="h-full bg-[#ffd100]" [style.width.%]="item.porcentaje"></div>
+            </div>
+          </div>
+        }
+      </article>
+    </div>
+
+    <div class="gym-card overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-[#1c1c22] text-xs uppercase text-[#a1a1aa]">
+          <tr>
+            <th class="px-4 py-3">Fecha</th>
+            <th class="px-4 py-3">Socio</th>
+            <th class="px-4 py-3">Plan</th>
+            <th class="px-4 py-3">Método</th>
+            <th class="px-4 py-3 text-right">Monto</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#2a2a33]">
+          @for (r of ingresos(); track r.pago_id) {
+            <tr>
+              <td class="px-4 py-3 text-xs text-[#a1a1aa]">{{ r.fecha }}</td>
+              <td class="px-4 py-3 font-semibold">{{ r.cliente }}</td>
+              <td class="px-4 py-3">{{ r.plan }}</td>
+              <td class="px-4 py-3">{{ r.metodo_pago }}</td>
+              <td class="px-4 py-3 text-right font-bold text-[#ffd100]">
+                {{ r.monto | currency: 'CRC' : '₡' : '1.0-0' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Reporte 3: Clientes Nuevos por Mes (con gráfico de barras) -->
+  @if (tabActiva() === 'nuevos' && esAdmin()) {
+    <section class="gym-card p-4 flex gap-3 items-end">
+      <div>
+        <label for="r-anio" class="block text-xs text-[#a1a1aa] mb-1">Año</label>
+        <input id="r-anio" type="number" min="2020" max="2035" [(ngModel)]="anio"
+          class="w-32 rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+      </div>
+      <button type="button" (click)="cargarReporteActual()" class="btn-gym-primary">Consultar</button>
+    </section>
+
+    <div class="gym-card p-6 space-y-6">
+      <h2 class="text-lg font-bold text-[#ffd100]">Crecimiento Mensual de Socios ({{ anio }})</h2>
+      <div class="h-56 flex items-end gap-4 pt-6 border-b border-[#2a2a33]">
+        @for (m of nuevosMes(); track m.periodo) {
+          <div class="flex-1 flex flex-col items-center justify-end h-full gap-2">
+            <span class="text-xs font-bold text-[#ffd100]">{{ m.total_clientes_nuevos }}</span>
+            <div
+              class="w-full max-w-14 rounded-t-lg bg-[#ffd100] transition-all"
+              [style.height.%]="porcentajeBarra(m.total_clientes_nuevos)"
+            ></div>
+            <span class="text-xs font-mono text-[#a1a1aa] pb-1">{{ m.periodo }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Reporte 4: Membresías Vencidas -->
+  @if (tabActiva() === 'vencidas') {
+    <div class="gym-card p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-red-400">Clientes con Membresía Vencida</h2>
+        <span class="text-sm font-bold text-red-300">Total: {{ vencidas().length }}</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-[#1c1c22] text-xs uppercase text-[#a1a1aa]">
+            <tr>
+              <th class="px-4 py-3">Socio</th>
+              <th class="px-4 py-3">Contacto</th>
+              <th class="px-4 py-3">Último Plan</th>
+              <th class="px-4 py-3">Venció</th>
+              <th class="px-4 py-3">Días Vencida</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#2a2a33]">
+            @for (r of vencidas(); track r.cliente_id) {
+              <tr>
+                <td class="px-4 py-3">
+                  <div class="font-semibold">{{ r.cliente }}</div>
+                  <div class="text-xs font-mono text-[#a1a1aa]">{{ r.cedula }}</div>
+                </td>
+                <td class="px-4 py-3 text-xs text-[#a1a1aa]">
+                  <div>{{ r.email || '—' }}</div>
+                  <div>{{ r.telefono || '—' }}</div>
+                </td>
+                <td class="px-4 py-3">{{ r.ultimo_plan }}</td>
+                <td class="px-4 py-3 text-xs">{{ r.fecha_fin }}</td>
+                <td class="px-4 py-3 font-bold text-red-400">{{ r.dias_vencida }} días</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

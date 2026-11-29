@@ -1,0 +1,129 @@
+<section class="max-w-7xl mx-auto space-y-6" aria-labelledby="dash-title">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-[#ffd100]">Panel Principal</p>
+      <h1 id="dash-title" class="text-2xl sm:text-3xl font-extrabold text-[#f5f5f7] mt-0.5">
+        Bienvenido, {{ srvAuth.userActualS().username }}
+      </h1>
+      <p class="text-sm text-[#a1a1aa] mt-1">
+        Resumen en tiempo real de operaciones, membresías y asistencia del gimnasio.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="cargarDatos()"
+      class="btn-gym-secondary inline-flex items-center gap-2 self-start sm:self-auto"
+    >
+      <mat-icon class="!text-lg !h-5 !w-5 text-[#ffd100]">refresh</mat-icon>
+      <span>Actualizar</span>
+    </button>
+  </header>
+
+  @if (cargando()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-busy="true">
+      @for (n of [1, 2, 3, 4]; track n) {
+        <div class="gym-card p-5 h-28 animate-pulse bg-[#141418]"></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div role="alert" class="gym-card p-6 border-red-500/40 bg-red-500/10 text-red-300">
+      {{ error() }}
+    </div>
+  } @else if (esStaff() && metricas(); as m) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <article class="gym-card p-5 border-l-4 border-l-[#ffd100]">
+        <div class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold">
+          <span>Socios Activos</span>
+          <mat-icon class="text-[#ffd100]">groups</mat-icon>
+        </div>
+        <p class="text-3xl font-extrabold text-[#f5f5f7] mt-2">{{ m.total_clientes_activos }}</p>
+        <p class="text-xs text-[#a1a1aa] mt-1">+{{ m.clientes_nuevos_mes }} nuevos este mes</p>
+      </article>
+
+      <article class="gym-card p-5 border-l-4 border-l-emerald-500">
+        <div class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold">
+          <span>Membresías Activas</span>
+          <mat-icon class="text-emerald-400">verified</mat-icon>
+        </div>
+        <p class="text-3xl font-extrabold text-[#f5f5f7] mt-2">{{ m.membresias_activas }}</p>
+        <p class="text-xs text-red-400 mt-1">{{ m.membresias_vencidas }} vencidas</p>
+      </article>
+
+      <article class="gym-card p-5 border-l-4 border-l-[#ffd100]">
+        <div class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold">
+          <span>Ingresos del Mes</span>
+          <mat-icon class="text-[#ffd100]">payments</mat-icon>
+        </div>
+        <p class="text-2xl sm:text-3xl font-extrabold text-[#ffd100] mt-2">
+          {{ m.ingresos_mes_actual | currency: 'CRC' : '₡' : '1.0-0' }}
+        </p>
+        <p class="text-xs text-[#a1a1aa] mt-1">Pagos completados</p>
+      </article>
+
+      <article class="gym-card p-5 border-l-4 border-l-amber-400">
+        <div class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold">
+          <span>Asistencias Hoy</span>
+          <mat-icon class="text-amber-400">qr_code_scanner</mat-icon>
+        </div>
+        <p class="text-3xl font-extrabold text-[#f5f5f7] mt-2">{{ m.asistencias_hoy }}</p>
+        <p class="text-xs text-[#a1a1aa] mt-1">{{ m.clases_activas }} clases grupales activas</p>
+      </article>
+    </div>
+
+    <section aria-label="Accesos rápidos" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+      <a
+        routerLink="/clientes"
+        class="gym-card p-5 hover:border-[#ffd100] transition-colors flex items-center gap-4 no-underline"
+      >
+        <span class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center">
+          <mat-icon>person_add</mat-icon>
+        </span>
+        <div>
+          <h2 class="text-base font-bold text-[#f5f5f7]">Gestión de Socios</h2>
+          <p class="text-xs text-[#a1a1aa]">Registrar, editar y consultar clientes</p>
+        </div>
+      </a>
+
+      <a
+        routerLink="/membresias"
+        class="gym-card p-5 hover:border-[#ffd100] transition-colors flex items-center gap-4 no-underline"
+      >
+        <span class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center">
+          <mat-icon>card_membership</mat-icon>
+        </span>
+        <div>
+          <h2 class="text-base font-bold text-[#f5f5f7]">Asignar Membresías</h2>
+          <p class="text-xs text-[#a1a1aa]">Renovar planes y registrar pago inicial</p>
+        </div>
+      </a>
+
+      <a
+        routerLink="/reportes"
+        class="gym-card p-5 hover:border-[#ffd100] transition-colors flex items-center gap-4 no-underline"
+      >
+        <span class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center">
+          <mat-icon>bar_chart</mat-icon>
+        </span>
+        <div>
+          <h2 class="text-base font-bold text-[#f5f5f7]">Módulo de Reportes</h2>
+          <p class="text-xs text-[#a1a1aa]">4 reportes interactivos con CSV y PDF</p>
+        </div>
+      </a>
+    </section>
+  } @else if (perfilCliente(); as perfil) {
+    <article class="gym-card p-6 max-w-xl space-y-3">
+      <h2 class="text-lg font-bold text-[#ffd100]">Mi Membresía</h2>
+      <p class="text-sm text-[#f5f5f7]">
+        <strong>Socio:</strong> {{ perfil['nombre_completo'] }}
+      </p>
+      <p class="text-sm text-[#a1a1aa]">
+        <strong>Código QR:</strong>
+        <span class="ml-1 font-mono text-[#ffd100]">{{ perfil['codigo_qr'] }}</span>
+      </p>
+      <p class="text-sm text-[#a1a1aa]">
+        <strong>Estado:</strong> {{ perfil['estado_membresia'] || 'Sin membresía' }}
+      </p>
+    </article>
+  }
+</section>

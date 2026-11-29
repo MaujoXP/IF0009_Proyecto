@@ -1,0 +1,234 @@
+<section class="max-w-7xl mx-auto space-y-6" aria-labelledby="membresias-title">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-[#ffd100]">Módulo Principal</p>
+      <h1 id="membresias-title" class="text-2xl sm:text-3xl font-extrabold text-[#f5f5f7]">
+        Gestión de Membresías
+      </h1>
+      <p class="text-sm text-[#a1a1aa] mt-1">
+        Control de vigencias, renovación con pago inicial y actualización de vencimientos.
+      </p>
+    </div>
+
+    @if (esAdmin()) {
+      <div class="flex flex-wrap gap-2">
+        <button type="button" (click)="actualizarVencidas()" class="btn-gym-secondary inline-flex items-center gap-1.5">
+          <mat-icon class="!text-lg !h-5 !w-5 text-[#ffd100]">sync</mat-icon>
+          <span>Actualizar Vencidas</span>
+        </button>
+        <button
+          type="button"
+          (click)="mostrarFormulario.set(!mostrarFormulario())"
+          class="btn-gym-primary inline-flex items-center gap-1.5"
+        >
+          <mat-icon class="!text-lg !h-5 !w-5">add_card</mat-icon>
+          <span>Asignar Membresía</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (mensaje()) {
+    <div role="status" class="gym-card p-3.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm">
+      {{ mensaje() }}
+    </div>
+  }
+  @if (error()) {
+    <div role="alert" class="gym-card p-3.5 border-red-500/40 bg-red-500/10 text-red-300 text-sm">
+      {{ error() }}
+    </div>
+  }
+
+  @if (mostrarFormulario() && esAdmin()) {
+    <section class="gym-card p-6 border-[#ffd100]/40" aria-labelledby="frm-asig-title">
+      <h2 id="frm-asig-title" class="text-lg font-bold text-[#ffd100] mb-4">
+        Asignar Membresía + Pago Inicial
+      </h2>
+      <form (ngSubmit)="asignar()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label for="m-cliente" class="block text-xs text-[#a1a1aa] mb-1">Socio *</label>
+          <select
+            id="m-cliente"
+            name="cliente_id"
+            [(ngModel)]="formAsignar.cliente_id"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]"
+          >
+            <option [ngValue]="0">-- Seleccionar socio --</option>
+            @for (c of clientes(); track c.id) {
+              <option [ngValue]="c.id">{{ c.nombre_completo }} ({{ c.cedula }})</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="m-plan" class="block text-xs text-[#a1a1aa] mb-1">Plan de Membresía *</label>
+          <select
+            id="m-plan"
+            name="plan_id"
+            [(ngModel)]="formAsignar.plan_id"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]"
+          >
+            <option [ngValue]="0">-- Seleccionar plan --</option>
+            @for (p of planes(); track p.id) {
+              <option [ngValue]="p.id">{{ p.nombre }} — ₡{{ p.precio }} ({{ p.duracion_dias }} días)</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="m-inicio" class="block text-xs text-[#a1a1aa] mb-1">Fecha de Inicio</label>
+          <input
+            id="m-inicio"
+            name="fecha_inicio"
+            type="date"
+            [(ngModel)]="formAsignar.fecha_inicio"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]"
+          />
+        </div>
+
+        <div>
+          <label for="m-metodo" class="block text-xs text-[#a1a1aa] mb-1">Método de Pago</label>
+          <select
+            id="m-metodo"
+            name="metodo_pago"
+            [(ngModel)]="formAsignar.metodo_pago"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]"
+          >
+            <option value="SINPE Móvil">SINPE Móvil</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="m-ref" class="block text-xs text-[#a1a1aa] mb-1">Referencia (opcional)</label>
+          <input
+            id="m-ref"
+            name="referencia"
+            type="text"
+            placeholder="SINPE-123456"
+            [(ngModel)]="formAsignar.referencia"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]"
+          />
+        </div>
+
+        <div class="flex items-end justify-end gap-2">
+          <button type="button" (click)="mostrarFormulario.set(false)" class="btn-gym-secondary">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="guardando()" class="btn-gym-primary">
+            {{ guardando() ? 'Asignando...' : 'Confirmar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Filtros -->
+  <section class="gym-card p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+    <div class="flex-1">
+      <label for="f-q" class="block text-xs text-[#a1a1aa] mb-1">Buscar socio o cédula</label>
+      <input
+        id="f-q"
+        type="text"
+        [(ngModel)]="filtroTexto"
+        (keyup.enter)="buscar()"
+        placeholder="Nombre o cédula..."
+        class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]"
+      />
+    </div>
+    <div class="sm:w-48">
+      <label for="f-estado" class="block text-xs text-[#a1a1aa] mb-1">Estado</label>
+      <select
+        id="f-estado"
+        [(ngModel)]="filtroEstado"
+        (change)="buscar()"
+        class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]"
+      >
+        <option value="">Todos</option>
+        <option value="Activa">Activa</option>
+        <option value="Vencida">Vencida</option>
+        <option value="Cancelada">Cancelada</option>
+        <option value="Pendiente">Pendiente</option>
+      </select>
+    </div>
+    <button type="button" (click)="buscar()" class="btn-gym-primary">Filtrar</button>
+  </section>
+
+  <!-- Tabla -->
+  <div class="gym-card overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-[#1c1c22] text-xs uppercase text-[#a1a1aa] border-b border-[#2a2a33]">
+        <tr>
+          <th class="px-4 py-3">Socio</th>
+          <th class="px-4 py-3">Plan</th>
+          <th class="px-4 py-3">Vigencia</th>
+          <th class="px-4 py-3">Estado</th>
+          @if (esAdmin()) {
+            <th class="px-4 py-3 text-right">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#2a2a33]">
+        @if (cargando()) {
+          <tr>
+            <td colspan="5" class="px-4 py-8 text-center text-[#a1a1aa]">Cargando membresías...</td>
+          </tr>
+        } @else if (membresias().length === 0) {
+          <tr>
+            <td colspan="5" class="px-4 py-8 text-center text-[#a1a1aa]">No hay membresías registradas.</td>
+          </tr>
+        } @else {
+          @for (m of membresias(); track m.id) {
+            <tr class="hover:bg-[#1c1c22]/60">
+              <td class="px-4 py-3">
+                <div class="font-semibold text-[#f5f5f7]">{{ m.cliente_nombre }}</div>
+                <div class="text-xs font-mono text-[#a1a1aa]">{{ m.cedula }}</div>
+              </td>
+              <td class="px-4 py-3">
+                <div class="text-[#f5f5f7]">{{ m.plan_nombre }}</div>
+                <div class="text-xs text-[#ffd100]">
+                  {{ m.plan_precio | currency: 'CRC' : '₡' : '1.0-0' }}
+                </div>
+              </td>
+              <td class="px-4 py-3 text-xs text-[#d4d4d8]">
+                {{ m.fecha_inicio }} → {{ m.fecha_fin }}
+              </td>
+              <td class="px-4 py-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" [class]="claseEstado(m.estado)">
+                  {{ m.estado }}
+                </span>
+              </td>
+              @if (esAdmin()) {
+                <td class="px-4 py-3 text-right">
+                  @if (m.estado === 'Activa') {
+                    <button
+                      type="button"
+                      (click)="cancelarMembresia(m)"
+                      class="btn-gym-secondary !py-1 !px-2.5 text-xs hover:!border-red-400 hover:text-red-300"
+                    >
+                      Cancelar
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+    <footer class="flex items-center justify-between px-4 py-3 border-t border-[#2a2a33] text-xs text-[#a1a1aa]">
+      <span>Total: {{ total() }} — Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+      <div class="flex gap-2">
+        <button type="button" (click)="cambiarPagina(-1)" [disabled]="offset() === 0" class="btn-gym-secondary !py-1.5 !px-3 text-xs">
+          Anterior
+        </button>
+        <button type="button" (click)="cambiarPagina(1)" [disabled]="offset() + limit() >= total()" class="btn-gym-secondary !py-1.5 !px-3 text-xs">
+          Siguiente
+        </button>
+      </div>
+    </footer>
+  </div>
+</section>

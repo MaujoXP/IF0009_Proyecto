@@ -1,0 +1,138 @@
+@if (srvAuth.sesionActiva()) {
+  <div class="min-h-screen bg-[#0b0b0d] text-[#f5f5f7] lg:grid lg:grid-cols-[260px_1fr]">
+    <!-- Barra superior en móvil -->
+    <header
+      class="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-[#141418] border-b border-[#2a2a33] px-4 py-3"
+    >
+      <div class="flex items-center gap-2.5">
+        <span
+          class="h-8 w-8 rounded-lg bg-[#ffd100] text-[#0b0b0d] flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <mat-icon class="!text-lg">fitness_center</mat-icon>
+        </span>
+        <span class="font-extrabold tracking-tight text-base">
+          GYM <span class="text-[#ffd100]">CONTROL</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="toggleTema()"
+          [attr.aria-label]="tema() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+          class="p-2 rounded-lg bg-[#1c1c22] border border-[#2a2a33] text-[#f5f5f7]"
+        >
+          <mat-icon>{{ tema() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+        <button
+          type="button"
+          (click)="toggleMenuMovil()"
+          aria-label="Abrir o cerrar menú de navegación"
+          class="p-2 rounded-lg bg-[#1c1c22] border border-[#2a2a33] text-[#f5f5f7]"
+        >
+          <mat-icon>{{ menuMovilAbierto() ? 'close' : 'menu' }}</mat-icon>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fondo oscuro del drawer en móvil -->
+    @if (menuMovilAbierto()) {
+      <div
+        class="lg:hidden fixed inset-0 z-30 bg-black/70"
+        (click)="cerrarMenuMovil()"
+        aria-hidden="true"
+      ></div>
+    }
+
+    <!-- Sidebar principal -->
+    <aside
+      aria-label="Menú principal"
+      [class.translate-x-0]="menuMovilAbierto()"
+      [class.-translate-x-full]="!menuMovilAbierto()"
+      class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-[#141418] border-r border-[#2a2a33] flex flex-col justify-between transition-transform duration-200 lg:translate-x-0"
+    >
+      <div>
+        <div class="hidden lg:flex items-center gap-3 px-6 py-5 border-b border-[#2a2a33]">
+          <span
+            class="h-10 w-10 rounded-xl bg-[#ffd100] text-[#0b0b0d] flex items-center justify-center shadow"
+            aria-hidden="true"
+          >
+            <mat-icon>fitness_center</mat-icon>
+          </span>
+          <div>
+            <p class="font-extrabold tracking-tight text-lg leading-none">
+              GYM <span class="text-[#ffd100]">CONTROL</span>
+            </p>
+            <p class="text-[11px] text-[#a1a1aa] mt-1 uppercase tracking-wider">IF0009 — UCR</p>
+          </div>
+        </div>
+
+        <nav class="p-4 flex flex-col gap-1.5" aria-label="Navegación de módulos">
+          @for (item of menuVisible(); track item.route) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="nav-link-active"
+              [routerLinkActiveOptions]="{ exact: false }"
+              (click)="cerrarMenuMovil()"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#d4d4d8] hover:bg-[#1c1c22] hover:text-[#ffd100] transition-colors no-underline"
+            >
+              <mat-icon class="!text-xl !h-5 !w-5">{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          }
+        </nav>
+      </div>
+
+      <footer class="p-4 border-t border-[#2a2a33] space-y-2.5">
+        <button
+          type="button"
+          (click)="toggleTema()"
+          class="btn-gym-secondary w-full flex items-center justify-center gap-2 text-xs !py-2"
+        >
+          <mat-icon class="!text-base !h-4 !w-4 text-[#ffd100]">
+            {{ tema() === 'dark' ? 'light_mode' : 'dark_mode' }}
+          </mat-icon>
+          <span>{{ tema() === 'dark' ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro' }}</span>
+        </button>
+
+        <div class="rounded-lg bg-[#1c1c22] px-3.5 py-2.5">
+          <p class="text-sm font-bold text-[#f5f5f7] truncate">
+            {{ srvAuth.userActualS().username }}
+          </p>
+          <p class="text-xs text-[#ffd100] font-medium">
+            {{ srvAuth.userActualS().rol_nombre || 'Usuario' }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarSesion()"
+          class="w-full flex items-center justify-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-sm font-semibold text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
+        >
+          <mat-icon class="!text-lg !h-5 !w-5">logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <div class="relative">
+    <button
+      type="button"
+      (click)="toggleTema()"
+      [attr.aria-label]="tema() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      class="btn-gym-secondary fixed top-4 right-4 z-50 inline-flex items-center gap-1.5 text-xs !py-2 !px-3"
+    >
+      <mat-icon class="!text-base !h-4 !w-4 text-[#ffd100]">
+        {{ tema() === 'dark' ? 'light_mode' : 'dark_mode' }}
+      </mat-icon>
+      <span>{{ tema() === 'dark' ? 'Modo Claro' : 'Modo Oscuro' }}</span>
+    </button>
+    <router-outlet />
+  </div>
+}
