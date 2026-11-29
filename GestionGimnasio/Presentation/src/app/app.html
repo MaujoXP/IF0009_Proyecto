@@ -15,14 +15,24 @@
           GYM <span class="text-[#ffd100]">CONTROL</span>
         </span>
       </div>
-      <button
-        type="button"
-        (click)="toggleMenuMovil()"
-        aria-label="Abrir o cerrar menú de navegación"
-        class="p-2 rounded-lg bg-[#1c1c22] border border-[#2a2a33] text-[#f5f5f7]"
-      >
-        <mat-icon>{{ menuMovilAbierto() ? 'close' : 'menu' }}</mat-icon>
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="toggleTema()"
+          [attr.aria-label]="tema() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+          class="p-2 rounded-lg bg-[#1c1c22] border border-[#2a2a33] text-[#f5f5f7]"
+        >
+          <mat-icon>{{ tema() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+        <button
+          type="button"
+          (click)="toggleMenuMovil()"
+          aria-label="Abrir o cerrar menú de navegación"
+          class="p-2 rounded-lg bg-[#1c1c22] border border-[#2a2a33] text-[#f5f5f7]"
+        >
+          <mat-icon>{{ menuMovilAbierto() ? 'close' : 'menu' }}</mat-icon>
+        </button>
+      </div>
     </header>
 
     <!-- Fondo oscuro del drawer en móvil -->
@@ -61,7 +71,7 @@
           @for (item of menuVisible(); track item.route) {
             <a
               [routerLink]="item.route"
-              routerLinkActive="bg-[#ffd100] text-[#0b0b0d] font-bold"
+              routerLinkActive="nav-link-active"
               [routerLinkActiveOptions]="{ exact: false }"
               (click)="cerrarMenuMovil()"
               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#d4d4d8] hover:bg-[#1c1c22] hover:text-[#ffd100] transition-colors no-underline"
@@ -73,8 +83,19 @@
         </nav>
       </div>
 
-      <footer class="p-4 border-t border-[#2a2a33]">
-        <div class="rounded-lg bg-[#1c1c22] px-3.5 py-2.5 mb-3">
+      <footer class="p-4 border-t border-[#2a2a33] space-y-2.5">
+        <button
+          type="button"
+          (click)="toggleTema()"
+          class="btn-gym-secondary w-full flex items-center justify-center gap-2 text-xs !py-2"
+        >
+          <mat-icon class="!text-base !h-4 !w-4 text-[#ffd100]">
+            {{ tema() === 'dark' ? 'light_mode' : 'dark_mode' }}
+          </mat-icon>
+          <span>{{ tema() === 'dark' ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro' }}</span>
+        </button>
+
+        <div class="rounded-lg bg-[#1c1c22] px-3.5 py-2.5">
           <p class="text-sm font-bold text-[#f5f5f7] truncate">
             {{ srvAuth.userActualS().username }}
           </p>
@@ -82,10 +103,11 @@
             {{ srvAuth.userActualS().rol_nombre || 'Usuario' }}
           </p>
         </div>
+
         <button
           type="button"
           (click)="cerrarSesion()"
-          class="w-full flex items-center justify-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-sm font-semibold text-red-300 hover:bg-red-500/20 transition-colors cursor-pointer"
+          class="w-full flex items-center justify-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-sm font-semibold text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
         >
           <mat-icon class="!text-lg !h-5 !w-5">logout</mat-icon>
           <span>Cerrar sesión</span>
@@ -99,5 +121,18 @@
     </main>
   </div>
 } @else {
-  <router-outlet />
+  <div class="relative">
+    <button
+      type="button"
+      (click)="toggleTema()"
+      [attr.aria-label]="tema() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      class="btn-gym-secondary fixed top-4 right-4 z-50 inline-flex items-center gap-1.5 text-xs !py-2 !px-3"
+    >
+      <mat-icon class="!text-base !h-4 !w-4 text-[#ffd100]">
+        {{ tema() === 'dark' ? 'light_mode' : 'dark_mode' }}
+      </mat-icon>
+      <span>{{ tema() === 'dark' ? 'Modo Claro' : 'Modo Oscuro' }}</span>
+    </button>
+    <router-outlet />
+  </div>
 }

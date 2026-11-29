@@ -1,0 +1,149 @@
+<section class="max-w-7xl mx-auto space-y-6" aria-labelledby="usuarios-title">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-[#ffd100]">Seguridad y Accesos</p>
+      <h1 id="usuarios-title" class="text-2xl sm:text-3xl font-extrabold text-[#f5f5f7]">
+        Gestión de Usuarios y Roles
+      </h1>
+      <p class="text-sm text-[#a1a1aa] mt-1">
+        Administración de cuentas del sistema (Administrador, Entrenador y Cliente).
+      </p>
+    </div>
+
+    <button type="button" (click)="abrirNuevo()" class="btn-gym-primary inline-flex items-center gap-2 self-start sm:self-auto">
+      <mat-icon class="!text-lg !h-5 !w-5">person_add</mat-icon>
+      <span>Nuevo Usuario</span>
+    </button>
+  </header>
+
+  @if (mensaje()) {
+    <div role="status" class="gym-card p-3.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm">
+      {{ mensaje() }}
+    </div>
+  }
+  @if (error()) {
+    <div role="alert" class="gym-card p-3.5 border-red-500/40 bg-red-500/10 text-red-300 text-sm">
+      {{ error() }}
+    </div>
+  }
+
+  @if (mostrarForm()) {
+    <section class="gym-card p-6 border-[#ffd100]/40">
+      <h2 class="text-lg font-bold text-[#ffd100] mb-4">
+        {{ editandoId() === null ? 'Crear Usuario' : 'Editar Usuario' }}
+      </h2>
+      <form (ngSubmit)="guardar()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        @if (editandoId() === null) {
+          <div>
+            <label for="u-name" class="block text-xs text-[#a1a1aa] mb-1">Username *</label>
+            <input id="u-name" name="username" type="text" required [(ngModel)]="formUsuario.username" placeholder="coach2"
+              class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+          </div>
+        }
+        <div>
+          <label for="u-pass" class="block text-xs text-[#a1a1aa] mb-1">
+            {{ editandoId() === null ? 'Contraseña *' : 'Nueva contraseña (opcional)' }}
+          </label>
+          <input id="u-pass" name="password" type="password" [(ngModel)]="formUsuario.password" placeholder="Clave#1234"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+        </div>
+        <div>
+          <label for="u-rol" class="block text-xs text-[#a1a1aa] mb-1">Rol *</label>
+          <select id="u-rol" name="rol_id" [(ngModel)]="formUsuario.rol_id"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]">
+            @for (r of roles(); track r.id) {
+              <option [ngValue]="r.id">{{ r.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex items-center gap-2 pt-5">
+          <input id="u-activo" name="activo" type="checkbox" [(ngModel)]="formUsuario.activo" class="h-4 w-4 accent-[#ffd100]" />
+          <label for="u-activo" class="text-sm text-[#f5f5f7]">Usuario activo</label>
+        </div>
+        <div class="md:col-span-2 lg:col-span-4 flex justify-end gap-2">
+          <button type="button" (click)="mostrarForm.set(false)" class="btn-gym-secondary">Cancelar</button>
+          <button type="submit" [disabled]="guardando()" class="btn-gym-primary">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="gym-card p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+    <div class="flex-1">
+      <label for="fu-name" class="block text-xs text-[#a1a1aa] mb-1">Buscar usuario</label>
+      <input id="fu-name" type="text" [(ngModel)]="filtroUsername" (keyup.enter)="buscar()" placeholder="Ej. coach1"
+        class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+    </div>
+    <div class="sm:w-48">
+      <label for="fu-rol" class="block text-xs text-[#a1a1aa] mb-1">Rol</label>
+      <select id="fu-rol" [(ngModel)]="filtroRol" (change)="buscar()"
+        class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]">
+        <option value="">Todos</option>
+        @for (r of roles(); track r.id) {
+          <option [value]="r.id">{{ r.nombre }}</option>
+        }
+      </select>
+    </div>
+    <button type="button" (click)="buscar()" class="btn-gym-primary">Filtrar</button>
+  </section>
+
+  <div class="gym-card overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-[#1c1c22] text-xs uppercase text-[#a1a1aa] border-b border-[#2a2a33]">
+        <tr>
+          <th class="px-4 py-3">ID</th>
+          <th class="px-4 py-3">Username</th>
+          <th class="px-4 py-3">Rol</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#2a2a33]">
+        @if (cargando()) {
+          <tr><td colspan="5" class="px-4 py-8 text-center text-[#a1a1aa]">Cargando usuarios...</td></tr>
+        } @else {
+          @for (u of usuarios(); track u.id) {
+            <tr class="hover:bg-[#1c1c22]/60">
+              <td class="px-4 py-3 font-mono text-xs text-[#a1a1aa]">#{{ u.id }}</td>
+              <td class="px-4 py-3 font-semibold text-[#f5f5f7]">{{ u.username }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ffd100]/15 text-[#ffd100]">
+                  {{ u.rol_nombre }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                <span
+                  [class]="
+                    u.activo
+                      ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300'
+                      : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/15 text-red-300'
+                  "
+                >
+                  {{ u.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right space-x-2">
+                <button type="button" (click)="abrirEditar(u)" aria-label="Editar usuario" class="p-1.5 rounded-lg bg-[#1c1c22] hover:text-[#ffd100]">
+                  <mat-icon class="!text-lg !h-5 !w-5">edit</mat-icon>
+                </button>
+                <button type="button" (click)="eliminar(u)" aria-label="Eliminar usuario" class="p-1.5 rounded-lg bg-[#1c1c22] hover:text-red-400">
+                  <mat-icon class="!text-lg !h-5 !w-5">delete</mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+       <footer class="flex items-center justify-between px-4 py-3 border-t border-[#2a2a33] text-xs text-[#a1a1aa]">
+      <span>Total: {{ total() }} — Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+      <div class="flex gap-2">
+        <button type="button" (click)="cambiarPagina(-1)" [disabled]="offset() === 0" class="btn-gym-secondary !py-1.5 !px-3 text-xs">Anterior</button>
+        <button type="button" (click)="cambiarPagina(1)" [disabled]="offset() + limit() >= total()" class="btn-gym-secondary !py-1.5 !px-3 text-xs">Siguiente</button>
+      </div>
+    </footer>
+  </div>
+</section>

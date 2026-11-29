@@ -1,0 +1,176 @@
+<p>pagos-component works!</p>
+<section class="max-w-7xl mx-auto space-y-6" aria-labelledby="pagos-title">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-[#ffd100]">Facturación</p>
+      <h1 id="pagos-title" class="text-2xl sm:text-3xl font-extrabold text-[#f5f5f7]">
+        Registro y Control de Pagos
+      </h1>
+      <p class="text-sm text-[#a1a1aa] mt-1">
+        Historial de cobros por membresía, métodos de pago y anulaciones.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="mostrarForm.set(!mostrarForm())"
+      class="btn-gym-primary inline-flex items-center gap-2 self-start sm:self-auto"
+    >
+      <mat-icon class="!text-lg !h-5 !w-5">payments</mat-icon>
+      <span>Registrar Pago</span>
+    </button>
+  </header>
+
+  @if (mensaje()) {
+    <div role="status" class="gym-card p-3.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm">
+      {{ mensaje() }}
+    </div>
+  }
+  @if (error()) {
+    <div role="alert" class="gym-card p-3.5 border-red-500/40 bg-red-500/10 text-red-300 text-sm">
+      {{ error() }}
+    </div>
+  }
+
+  @if (mostrarForm()) {
+    <section class="gym-card p-6 border-[#ffd100]/40">
+      <h2 class="text-lg font-bold text-[#ffd100] mb-4">Nuevo Pago</h2>
+      <form (ngSubmit)="registrarPago()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label for="pg-mem" class="block text-xs text-[#a1a1aa] mb-1">Membresía *</label>
+          <select id="pg-mem" name="membresia_id" [(ngModel)]="formPago.membresia_id"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]">
+            <option [ngValue]="0">-- Seleccionar membresía --</option>
+            @for (m of membresias(); track m.id) {
+              <option [ngValue]="m.id">#{{ m.id }} — {{ m.cliente_nombre }} ({{ m.plan_nombre }})</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="pg-monto" class="block text-xs text-[#a1a1aa] mb-1">Monto (₡) *</label>
+          <input id="pg-monto" name="monto" type="number" min="1" [(ngModel)]="formPago.monto"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+        </div>
+        <div>
+          <label for="pg-metodo" class="block text-xs text-[#a1a1aa] mb-1">Método de pago</label>
+          <select id="pg-metodo" name="metodo_pago" [(ngModel)]="formPago.metodo_pago"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]">
+            <option value="SINPE Móvil">SINPE Móvil</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
+        <div>
+          <label for="pg-ref" class="block text-xs text-[#a1a1aa] mb-1">Referencia</label>
+          <input id="pg-ref" name="referencia" type="text" [(ngModel)]="formPago.referencia" placeholder="SINPE-000123"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+        </div>
+        <div class="lg:col-span-2">
+          <label for="pg-notas" class="block text-xs text-[#a1a1aa] mb-1">Notas</label>
+          <input id="pg-notas" name="notas" type="text" [(ngModel)]="formPago.notas" placeholder="Detalle del cobro"
+            class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]" />
+        </div>
+        <div class="md:col-span-2 lg:col-span-3 flex justify-end gap-2">
+          <button type="button" (click)="mostrarForm.set(false)" class="btn-gym-secondary">Cancelar</button>
+          <button type="submit" [disabled]="guardando()" class="btn-gym-primary">
+            {{ guardando() ? 'Guardando...' : 'Guardar Pago' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="gym-card p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+    <div class="sm:w-52">
+      <label for="f-met" class="block text-xs text-[#a1a1aa] mb-1">Método</label>
+      <select id="f-met" [(ngModel)]="filtroMetodo" (change)="buscar()"
+        class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]">
+        <option value="">Todos</option>
+        <option value="SINPE Móvil">SINPE Móvil</option>
+        <option value="Tarjeta">Tarjeta</option>
+        <option value="Efectivo">Efectivo</option>
+        <option value="Transferencia">Transferencia</option>
+      </select>
+    </div>
+    <div class="sm:w-48">
+      <label for="f-est" class="block text-xs text-[#a1a1aa] mb-1">Estado</label>
+      <select id="f-est" [(ngModel)]="filtroEstado" (change)="buscar()"
+        class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]">
+        <option value="">Todos</option>
+        <option value="Completado">Completado</option>
+        <option value="Anulado">Anulado</option>
+      </select>
+    </div>
+    <button type="button" (click)="buscar()" class="btn-gym-primary">Filtrar</button>
+  </section>
+
+  <div class="gym-card overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-[#1c1c22] text-xs uppercase text-[#a1a1aa] border-b border-[#2a2a33]">
+        <tr>
+          <th class="px-4 py-3">Fecha</th>
+          <th class="px-4 py-3">Socio / Plan</th>
+          <th class="px-4 py-3">Método / Ref.</th>
+          <th class="px-4 py-3">Monto</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#2a2a33]">
+        @if (cargando()) {
+          <tr><td colspan="6" class="px-4 py-8 text-center text-[#a1a1aa]">Cargando pagos...</td></tr>
+        } @else if (pagos().length === 0) {
+          <tr><td colspan="6" class="px-4 py-8 text-center text-[#a1a1aa]">No hay pagos registrados.</td></tr>
+        } @else {
+          @for (p of pagos(); track p.id) {
+            <tr class="hover:bg-[#1c1c22]/60">
+              <td class="px-4 py-3 text-xs text-[#a1a1aa] whitespace-nowrap">{{ p.fecha_pago }}</td>
+              <td class="px-4 py-3">
+                <div class="font-semibold text-[#f5f5f7]">{{ p.cliente_nombre }}</div>
+                <div class="text-xs text-[#a1a1aa]">{{ p.plan_nombre }}</div>
+              </td>
+              <td class="px-4 py-3 text-xs">
+                <div class="text-[#f5f5f7]">{{ p.metodo_pago }}</div>
+                <div class="font-mono text-[#a1a1aa]">{{ p.referencia || '—' }}</div>
+              </td>
+              <td class="px-4 py-3 font-bold text-[#ffd100]">
+                {{ p.monto | currency: 'CRC' : '₡' : '1.0-0' }}
+              </td>
+              <td class="px-4 py-3">
+                <span
+                  [class]="
+                    p.estado === 'Completado'
+                      ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300'
+                      : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/15 text-red-300'
+                  "
+                >
+                  {{ p.estado }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                @if (p.estado === 'Completado') {
+                  <button
+                    type="button"
+                    (click)="anular(p)"
+                    class="btn-gym-secondary !py-1 !px-2.5 text-xs hover:!border-red-400 hover:text-red-300"
+                  >
+                    Anular
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+    <footer class="flex items-center justify-between px-4 py-3 border-t border-[#2a2a33] text-xs text-[#a1a1aa]">
+      <span>Total: {{ total() }} — Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+      <div class="flex gap-2">
+        <button type="button" (click)="cambiarPagina(-1)" [disabled]="offset() === 0" class="btn-gym-secondary !py-1.5 !px-3 text-xs">Anterior</button>
+        <button type="button" (click)="cambiarPagina(1)" [disabled]="offset() + limit() >= total()" class="btn-gym-secondary !py-1.5 !px-3 text-xs">Siguiente</button>
+      </div>
+    </footer>
+  </div>
+</section>

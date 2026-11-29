@@ -70,18 +70,18 @@ services:
     depends_on:
       - webdatos
 
-  # Descomentar cuando Aaron integre la carpeta ./Presentation (Angular)
-  # webpresentacion:
-  #   container_name: gym_web_presentacion
-  #   build:
-  #     context: ./Presentation
-  #     dockerfile: Dockerfile
-  #   environment:
-  #     BUSINESS_URL: http://webnegocio
-  #   ports:
-  #     - "4200:80"
-  #   depends_on:
-  #     - webnegocio
+  webpresentacion:
+    container_name: gym_web_presentacion
+    restart: unless-stopped
+    build:
+      context: ./Presentation
+      dockerfile: Dockerfile
+    environment:
+      BUSINESS_URL: http://webnegocio
+    ports:
+      - "4200:80"
+    depends_on:
+      - webnegocio
 
 volumes:
   mysql_data:
