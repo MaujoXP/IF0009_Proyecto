@@ -1,0 +1,78 @@
+name: gestion-gimnasio
+
+services:
+  db:
+    image: mysql:9.7
+    container_name: gym_base_datos
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: gestion_gimnasio
+    volumes:
+      - ./db_dump:/docker-entrypoint-initdb.d:ro
+      - mysql_data:/var/lib/mysql
+    secrets:
+      - db_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  webdatos:
+    container_name: gym_web_datos
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: ./Data/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_NAME: gestion_gimnasio
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      INTERNAL_KEY: ${INTERNAL_KEY:?Defina INTERNAL_KEY en el archivo .env}
+    secrets:
+      - db_password
+    depends_on:
+      db:
+        condition: service_healthy
+
+  webnegocio:
+    container_name: gym_web_negocio
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: ./Business/Dockerfile
+      args:
+        COMPOSER_DEV: "0"
+    environment:
+      KEY: ${JWT_KEY:?Defina JWT_KEY en el archivo .env}
+      API_DATA: http://webdatos/api
+      API_TIMEOUT: "10"
+      JWT_TTL: ${JWT_TTL:-3600}
+      INTERNAL_KEY: ${INTERNAL_KEY:?Defina INTERNAL_KEY en el archivo .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,https://localhost,capacitor://localhost}
+    depends_on:
+      - webdatos
+
+  webpresentacion:
+    container_name: gym_web_presentacion
+    restart: unless-stopped
+    build:
+      context: ./Presentation
+      dockerfile: Dockerfile
+    environment:
+      BUSINESS_URL: http://webnegocio
+    ports:
+      - "80:80"
+    depends_on:
+      - webnegocio
+
+volumes:
+  mysql_data:
+
+secrets:
+  db_password:
+    file: ./db_password.txt

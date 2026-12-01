@@ -1,0 +1,17 @@
+# Secretos
+.env
+db_password.txt
+
+# Dependencias
+node_modules/
+vendor/
+
+# Compilados
+Movil/www/
+Movil/android/app/build/
+Movil/android/.gradle/
+Movil/android/local.properties
+
+# Sistema
+.DS_Store
+Thumbs.db
