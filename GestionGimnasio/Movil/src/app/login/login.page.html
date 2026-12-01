@@ -22,12 +22,12 @@
       ></ion-input>
     </ion-item>
 
-    @if (error) {
-      <ion-text color="danger"><p>{{ error }}</p></ion-text>
+        @if (error()) {
+      <ion-text color="danger"><p>{{ error() }}</p></ion-text>
     }
 
-    <ion-button expand="block" (click)="entrar()" [disabled]="cargando">
-      @if (cargando) { <ion-spinner name="dots"></ion-spinner> } @else { Entrar }
+    <ion-button expand="block" (click)="entrar()" [disabled]="cargando()">
+      @if (cargando()) { <ion-spinner name="dots"></ion-spinner> } @else { Entrar }
     </ion-button>
   </div>
 </ion-content>

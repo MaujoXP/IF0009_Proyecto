@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -23,28 +23,29 @@ export class LoginPage {
 
   public username = '';
   public password = '';
-  public error = '';
-  public cargando = false;
+  public readonly error = signal('');
+  public readonly cargando = signal(false);
 
   public entrar(): void {
     if (!this.username.trim() || !this.password) {
-      this.error = 'Ingrese usuario y contraseña.';
+      this.error.set('Ingrese usuario y contraseña.');
       return;
     }
-    this.error = '';
-    this.cargando = true;
+    this.error.set('');
+    this.cargando.set(true);
 
     this.auth.login(this.username.trim(), this.password).subscribe({
       next: () => {
-        this.cargando = false;
+        this.cargando.set(false);
         this.router.navigateByUrl('/home', { replaceUrl: true });
       },
       error: (e) => {
-        this.cargando = false;
-        this.error =
+        this.cargando.set(false);
+        this.error.set(
           e.status === 401 || e.status === 422
             ? 'Usuario o contraseña incorrectos.'
-            : 'No se pudo conectar con el servidor.';
+            : `No se pudo conectar con el servidor (código ${e.status ?? 0}).`
+        );
       },
     });
   }

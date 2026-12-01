@@ -68,10 +68,16 @@ export class EscanerPage {
         return;
       }
 
+      const permiso = await BarcodeScanner.requestPermissions();
+      if (permiso.camera !== 'granted' && permiso.camera !== 'limited') {
+        this.aviso.set('Debe permitir el acceso a la cámara para escanear el QR.');
+        return;
+      }
+
       const { available } = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
       if (!available) {
         await BarcodeScanner.installGoogleBarcodeScannerModule();
-        this.aviso.set('Se está instalando el módulo del escáner. Intente de nuevo en unos segundos.');
+        this.aviso.set('Instalando módulo de cámara QR... Intente de nuevo en unos segundos.');
         return;
       }
 
@@ -80,8 +86,13 @@ export class EscanerPage {
       if (codigo) {
         this.validar(codigo);
       }
-    } catch {
-      this.aviso.set('No se pudo abrir la cámara. Use el ingreso manual.');
+    } catch (err: unknown) {
+      const detalle = err instanceof Error ? err.message : '';
+      this.aviso.set(
+        detalle
+          ? `No se pudo abrir la cámara (${detalle}). Use el ingreso manual.`
+          : 'No se pudo abrir la cámara. Use el ingreso manual.'
+      );
     }
   }
 
