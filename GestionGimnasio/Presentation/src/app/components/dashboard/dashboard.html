@@ -6,16 +6,20 @@
         Bienvenido, {{ srvAuth.userActualS().username }}
       </h1>
       <p class="text-sm text-[#a1a1aa] mt-1">
-        Resumen en tiempo real de operaciones, membresías y asistencia del gimnasio.
+        @if (esStaff()) {
+          Resumen en tiempo real de operaciones, membresías y asistencia del gimnasio.
+        } @else {
+          Consulta tus datos de socio y muestra tu código QR para registrar asistencia.
+        }
       </p>
     </div>
 
     <button
       type="button"
       (click)="cargarDatos()"
-      class="btn-gym-secondary inline-flex items-center gap-2 self-start sm:self-auto"
+      class="btn-gym-secondary inline-flex items-center justify-center gap-2 self-center sm:self-auto"
     >
-      <mat-icon class="!text-lg !h-5 !w-5 text-[#ffd100]">refresh</mat-icon>
+      <mat-icon class="dashboard-refresh-icon !text-lg !h-5 !w-5 text-[#ffd100]">refresh</mat-icon>
       <span>Actualizar</span>
     </button>
   </header>
@@ -33,7 +37,9 @@
   } @else if (esStaff() && metricas(); as m) {
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       <article class="gym-card p-5 border-l-4 border-l-[#ffd100]">
-        <div class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold">
+        <div
+          class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold"
+        >
           <span>Socios Activos</span>
           <mat-icon class="text-[#ffd100]">groups</mat-icon>
         </div>
@@ -42,7 +48,9 @@
       </article>
 
       <article class="gym-card p-5 border-l-4 border-l-emerald-500">
-        <div class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold">
+        <div
+          class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold"
+        >
           <span>Membresías Activas</span>
           <mat-icon class="text-emerald-400">verified</mat-icon>
         </div>
@@ -51,7 +59,9 @@
       </article>
 
       <article class="gym-card p-5 border-l-4 border-l-[#ffd100]">
-        <div class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold">
+        <div
+          class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold"
+        >
           <span>Ingresos del Mes</span>
           <mat-icon class="text-[#ffd100]">payments</mat-icon>
         </div>
@@ -62,7 +72,9 @@
       </article>
 
       <article class="gym-card p-5 border-l-4 border-l-amber-400">
-        <div class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold">
+        <div
+          class="flex items-center justify-between text-[#a1a1aa] text-xs uppercase font-semibold"
+        >
           <span>Asistencias Hoy</span>
           <mat-icon class="text-amber-400">qr_code_scanner</mat-icon>
         </div>
@@ -76,7 +88,9 @@
         routerLink="/clientes"
         class="gym-card p-5 hover:border-[#ffd100] transition-colors flex items-center gap-4 no-underline"
       >
-        <span class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center">
+        <span
+          class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center"
+        >
           <mat-icon>person_add</mat-icon>
         </span>
         <div>
@@ -89,7 +103,9 @@
         routerLink="/membresias"
         class="gym-card p-5 hover:border-[#ffd100] transition-colors flex items-center gap-4 no-underline"
       >
-        <span class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center">
+        <span
+          class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center"
+        >
           <mat-icon>card_membership</mat-icon>
         </span>
         <div>
@@ -102,7 +118,9 @@
         routerLink="/reportes"
         class="gym-card p-5 hover:border-[#ffd100] transition-colors flex items-center gap-4 no-underline"
       >
-        <span class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center">
+        <span
+          class="h-11 w-11 rounded-xl bg-[#ffd100]/15 text-[#ffd100] flex items-center justify-center"
+        >
           <mat-icon>bar_chart</mat-icon>
         </span>
         <div>
@@ -112,18 +130,34 @@
       </a>
     </section>
   } @else if (perfilCliente(); as perfil) {
-    <article class="gym-card p-6 max-w-xl space-y-3">
-      <h2 class="text-lg font-bold text-[#ffd100]">Mi Membresía</h2>
-      <p class="text-sm text-[#f5f5f7]">
-        <strong>Socio:</strong> {{ perfil['nombre_completo'] }}
-      </p>
-      <p class="text-sm text-[#a1a1aa]">
-        <strong>Código QR:</strong>
-        <span class="ml-1 font-mono text-[#ffd100]">{{ perfil['codigo_qr'] }}</span>
-      </p>
-      <p class="text-sm text-[#a1a1aa]">
-        <strong>Estado:</strong> {{ perfil['estado_membresia'] || 'Sin membresía' }}
-      </p>
+    <article class="gym-card p-6 max-w-xl">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-3">
+          <h2 class="text-lg font-bold text-[#ffd100]">Mi Membresía</h2>
+          <p class="text-sm text-[#f5f5f7]"><strong>Socio:</strong> {{ perfil.nombre_completo }}</p>
+          <p class="text-sm text-[#a1a1aa]">
+            <strong>Código QR:</strong>
+            <span class="ml-1 font-mono text-[#ffd100]">{{ perfil.codigo_qr }}</span>
+          </p>
+          <p class="text-sm text-[#a1a1aa]">
+            <strong>Estado:</strong> {{ perfil.estado_membresia || 'Sin membresía' }}
+          </p>
+        </div>
+
+        <div
+          class="flex h-36 w-36 shrink-0 items-center justify-center self-center rounded-xl bg-white p-2 sm:self-auto"
+        >
+          @if (qrDataUrl()) {
+            <img
+              [src]="qrDataUrl()"
+              [alt]="'Código QR de acceso para ' + perfil.codigo_qr"
+              class="block h-full w-full"
+            />
+          } @else if (errorQr()) {
+            <p role="alert" class="text-center text-xs text-red-600">{{ errorQr() }}</p>
+          }
+        </div>
+      </div>
     </article>
   }
 </section>

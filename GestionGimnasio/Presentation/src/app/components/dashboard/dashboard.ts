@@ -3,12 +3,19 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import QRCode from 'qrcode';
 
 import { environment } from '../../../environments/environment';
 import { DashboardMetricas } from '../../shared/models/interfaces';
 import { Roles } from '../../shared/models/roles';
 import { AuthService } from '../../shared/services/auth.service';
 import { ReportesService } from '../../shared/services/reportes.service';
+
+interface PerfilCliente {
+  nombre_completo: string;
+  codigo_qr: string;
+  estado_membresia: string | null;
+}
 
 @Component({
   selector: 'app-dashboard',
@@ -24,7 +31,9 @@ export class Dashboard implements OnInit {
   public readonly cargando = signal(true);
   public readonly error = signal('');
   public readonly metricas = signal<DashboardMetricas | null>(null);
-  public readonly perfilCliente = signal<Record<string, unknown> | null>(null);
+  public readonly perfilCliente = signal<PerfilCliente | null>(null);
+  public readonly qrDataUrl = signal('');
+  public readonly errorQr = signal('');
 
   public readonly esStaff = computed(() => {
     const rol = this.srvAuth.userActualS().rol_id as Roles;
@@ -52,11 +61,21 @@ export class Dashboard implements OnInit {
       });
     } else {
       this.http
-        .get<{ data: Record<string, unknown> }>(`${environment.servidor}/clientes/mi-perfil`)
+        .get<{ data: PerfilCliente }>(`${environment.servidor}/clientes/mi-perfil`)
         .subscribe({
-          next: (res) => {
+          next: async (res) => {
             this.perfilCliente.set(res.data ?? null);
-            this.cargando.set(false);
+            this.qrDataUrl.set('');
+            this.errorQr.set('');
+            try {
+              this.qrDataUrl.set(
+                await QRCode.toDataURL(res.data.codigo_qr, { width: 160, margin: 1 }),
+              );
+            } catch {
+              this.errorQr.set('No se pudo generar el código QR.');
+            } finally {
+              this.cargando.set(false);
+            }
           },
           error: () => {
             this.error.set('No se pudo cargar tu información de socio.');
