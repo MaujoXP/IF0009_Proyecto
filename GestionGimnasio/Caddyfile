@@ -1,0 +1,4 @@
+{$DOMAIN:104.156.245.67.sslip.io} {
+	encode gzip
+	reverse_proxy webpresentacion:80
+}

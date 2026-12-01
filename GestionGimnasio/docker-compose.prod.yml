@@ -53,7 +53,7 @@ services:
       API_TIMEOUT: "10"
       JWT_TTL: ${JWT_TTL:-3600}
       INTERNAL_KEY: ${INTERNAL_KEY:?Defina INTERNAL_KEY en el archivo .env}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,https://localhost,capacitor://localhost}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,https://localhost,capacitor://localhost,https://104.156.245.67.sslip.io}
     depends_on:
       - webdatos
 
@@ -65,13 +65,29 @@ services:
       dockerfile: Dockerfile
     environment:
       BUSINESS_URL: http://webnegocio
-    ports:
-      - "80:80"
     depends_on:
       - webnegocio
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: gym_caddy
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-104.156.245.67.sslip.io}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - webpresentacion
+
 volumes:
   mysql_data:
+  caddy_data:
+  caddy_config:
 
 secrets:
   db_password:
