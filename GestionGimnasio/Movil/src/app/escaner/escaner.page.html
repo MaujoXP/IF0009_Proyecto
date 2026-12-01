@@ -40,7 +40,7 @@
         <p>Cédula: {{ c.cedula }}</p>
         <p>Plan: {{ c.plan_nombre ?? 'Sin plan' }}</p>
         @if (c.fecha_fin) {
-          <p>Vence: {{ c.fecha_fin }} ({{ c.dias_restantes }} días)</p>
+          <p>Vence: {{ c.fecha_fin }} ({{ (c.dias_restantes ?? -1) >= 0 ? c.dias_restantes + ' días' : 'Vencida' }})</p>
         }
       }
     </div>

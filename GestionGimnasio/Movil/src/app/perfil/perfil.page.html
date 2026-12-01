@@ -26,7 +26,7 @@
       <p>Estado: <strong>{{ p.estado_membresia }}</strong></p>
       @if (p.fecha_fin) {
         <p>Vence: {{ p.fecha_fin }}</p>
-        <p>Días restantes: {{ p.dias_restantes }}</p>
+       <p>Días restantes: {{ (p.dias_restantes ?? -1) >= 0 ? p.dias_restantes : '0 (Vencida)' }}</p>
       }
     </div>
 
