@@ -63,8 +63,18 @@ final class Clases
             $query->where('activa', filter_var($activa, FILTER_VALIDATE_BOOLEAN));
         }
 
-        $total = (clone $query)->count('id');
+                $total = (clone $query)->count('id');
+
+        $fecha = trim((string) ($params['fecha'] ?? ''));
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha) !== 1) {
+            $fecha = date('Y-m-d');
+        }
+
         $clases = $query
+            ->selectRaw(
+                'clases.*, (SELECT COUNT(*) FROM reservas_clases rc WHERE rc.clase_id = clases.id AND rc.fecha_clase = ? AND rc.estado <> ?) AS ocupados',
+                [$fecha, 'Cancelada']
+            )
             ->orderBy('dia_semana')
             ->orderBy('hora_inicio')
             ->offset($offset)

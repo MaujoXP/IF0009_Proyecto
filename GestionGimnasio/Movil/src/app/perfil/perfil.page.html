@@ -1,0 +1,40 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (cargando()) {
+    <div class="centro"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else if (error()) {
+    <ion-text color="danger"><p>{{ error() }}</p></ion-text>
+  } @else if (perfil(); as p) {
+    <div class="tarjeta">
+      <h2>{{ p.nombre_completo }}</h2>
+      <p>Cédula: {{ p.cedula }}</p>
+      <p>Correo: {{ p.email }}</p>
+      <p>Teléfono: {{ p.telefono }}</p>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Membresía</h3>
+      <p>Plan: {{ p.plan_nombre ?? 'Sin plan' }}</p>
+      <p>Estado: <strong>{{ p.estado_membresia }}</strong></p>
+      @if (p.fecha_fin) {
+        <p>Vence: {{ p.fecha_fin }}</p>
+        <p>Días restantes: {{ p.dias_restantes }}</p>
+      }
+    </div>
+
+    <div class="tarjeta centro">
+      <h3>Mi código QR</h3>
+      <img [src]="qr()" alt="Código QR de acceso" />
+      <p>{{ p.codigo_qr }}</p>
+      <small>Muestre este código al entrenador para registrar su entrada.</small>
+    </div>
+  }
+</ion-content>

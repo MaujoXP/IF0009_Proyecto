@@ -1,0 +1,26 @@
+.manual {
+  margin: 24px 0 16px;
+
+  input {
+    display: block;
+    width: 100%;
+    margin: 6px 0 10px;
+    padding: 10px;
+    font-size: 16px;
+  }
+}
+
+.aviso { color: #b45309; }
+.centro { text-align: center; }
+
+.resultado {
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+
+  h2 { margin-top: 0; }
+  p { margin: 4px 0; }
+
+  &.ok { background: #d1f2d9; color: #14532d; }
+  &.denegado { background: #fde2e2; color: #7f1d1d; }
+}

@@ -1,0 +1,19 @@
+.tarjeta {
+  background: var(--ion-color-light);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  color: var(--ion-color-dark);
+
+  h2, h3 { margin-top: 0; }
+  p { margin: 4px 0; }
+}
+
+.centro {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+img { max-width: 260px; width: 100%; }

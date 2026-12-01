@@ -1,0 +1,22 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Inicio</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="auth.logout()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <h2>Hola, {{ auth.sesion()?.username }}</h2>
+  <p>Rol: {{ auth.sesion()?.rol_nombre }}</p>
+
+  @if (auth.sesion()?.rol_id === 3) {
+    <ion-button expand="block" routerLink="/perfil">Mi perfil y QR</ion-button>
+    <ion-button expand="block" routerLink="/clases">Clases y reservas</ion-button>
+  }
+
+  @if (auth.sesion()?.rol_id === 1 || auth.sesion()?.rol_id === 2) {
+    <ion-button expand="block" routerLink="/escaner">Escanear QR de acceso</ion-button>
+  }
+</ion-content>

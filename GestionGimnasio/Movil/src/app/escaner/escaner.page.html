@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Escanear QR</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-button expand="block" size="large" (click)="escanear()">
+    Escanear con la cámara
+  </ion-button>
+
+  <div class="manual">
+    <label>
+      O escriba el código del cliente
+      <input type="text" placeholder="GYM-CLI-0001" [(ngModel)]="codigoManual"
+             (keyup.enter)="validarManual()" autocapitalize="characters" />
+    </label>
+    <ion-button expand="block" fill="outline" (click)="validarManual()">Validar código</ion-button>
+  </div>
+
+  @if (aviso()) {
+    <p class="aviso">{{ aviso() }}</p>
+  }
+
+  @if (cargando()) {
+    <div class="centro"><ion-spinner name="crescent"></ion-spinner></div>
+  }
+
+  @if (resultado(); as r) {
+    <div class="resultado" [class.ok]="r.acceso_permitido" [class.denegado]="!r.acceso_permitido">
+      <h2>{{ r.acceso_permitido ? 'ACCESO PERMITIDO' : 'ACCESO DENEGADO' }}</h2>
+      <p>{{ r.message }}</p>
+
+      @if (r.cliente; as c) {
+        <hr />
+        <p><strong>{{ c.nombre_completo }}</strong></p>
+        <p>Cédula: {{ c.cedula }}</p>
+        <p>Plan: {{ c.plan_nombre ?? 'Sin plan' }}</p>
+        @if (c.fecha_fin) {
+          <p>Vence: {{ c.fecha_fin }} ({{ c.dias_restantes }} días)</p>
+        }
+      }
+    </div>
+  }
+</ion-content>

@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Clases</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (mensaje()) {
+    <div class="aviso" [class.error]="mensajeError()">{{ mensaje() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="centro"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else {
+    <label class="fecha">
+      Fecha de la clase
+      <input type="date" [(ngModel)]="fechaClase" [min]="hoy"(ngModelChange)="cargarClases()" />
+    </label>
+
+    <h3>Clases disponibles</h3>
+    @for (c of clases(); track c.id) {
+      <div class="tarjeta">
+        <strong>{{ c.nombre }}</strong>
+        <p>{{ c.dia_semana }} · {{ hora(c.hora_inicio) }} - {{ hora(c.hora_fin) }}</p>
+                <p>Instructor: {{ c.instructor }}</p>
+        <p>Cupos disponibles: <strong>{{ cupos(c) }}</strong> de {{ c.cupo_maximo }}</p>
+        <ion-button size="small" [disabled]="cupos(c) === 0" (click)="reservar(c)">
+          {{ cupos(c) === 0 ? 'Sin cupo' : 'Reservar' }}
+        </ion-button>
+      </div>
+    } @empty {
+      <p>No hay clases disponibles.</p>
+    }
+
+    <h3>Mis reservas</h3>
+    @for (r of reservas(); track r.id) {
+      <div class="tarjeta">
+        <strong>{{ r.clase_nombre }}</strong>
+        <p>{{ r.fecha_clase }} · {{ hora(r.hora_inicio) }} - {{ hora(r.hora_fin) }}</p>
+        <p>Estado: <strong>{{ r.estado }}</strong></p>
+        @if (r.estado === 'Reservada') {
+          <ion-button size="small" color="danger" fill="outline" (click)="cancelar(r)">
+            Cancelar
+          </ion-button>
+        }
+      </div>
+    } @empty {
+      <p>Aún no tiene reservas.</p>
+    }
+  }
+</ion-content>
