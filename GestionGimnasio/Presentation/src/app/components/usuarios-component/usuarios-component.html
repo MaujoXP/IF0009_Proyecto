@@ -52,9 +52,14 @@
           <select id="u-rol" name="rol_id" [(ngModel)]="formUsuario.rol_id"
             class="w-full rounded-lg bg-[#1c1c22] border border-[#2a2a33] px-3 py-2 text-sm text-[#f5f5f7]">
             @for (r of roles(); track r.id) {
-              <option [ngValue]="r.id">{{ r.nombre }}</option>
+              @if (editandoId() !== null || r.id !== 3) {
+                <option [ngValue]="r.id">{{ r.nombre }}</option>
+              }
             }
           </select>
+          @if (editandoId() === null) {
+            <p class="text-[11px] text-[#a1a1aa] mt-1">Los socios (Clientes) se registran desde el módulo Socios.</p>
+          }
         </div>
         <div class="flex items-center gap-2 pt-5">
           <input id="u-activo" name="activo" type="checkbox" [(ngModel)]="formUsuario.activo" class="h-4 w-4 accent-[#ffd100]" />
